@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173b32">
+<title>Kedai Gania 02 Larompong</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#1d2b25;--muted:#718078;--green:#173b32;--lime:#d8e8b5;--line:#e5ebe5;--red:#b74335;--gold:#d5a441}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#173b32,#285b49);color:#fff;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}header .wrap{padding:0 4px}
+.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#cfe0c9;font-weight:700}
+h1{font-size:25px;margin:5px 0 3px;line-height:1.2}header p{margin:0;color:#dbe8dd;font-size:13px}
+.today{margin-top:16px;font-size:12px;color:#e6efe8}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 0}
+nav button{border:1px solid var(--line);background:#fff;color:var(--green);border-radius:12px;padding:10px 14px;font-weight:700;white-space:nowrap}
+nav button.active{background:var(--green);color:white;border-color:var(--green)}
+main{padding-bottom:35px}.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px #173b3208}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.stat strong{font-size:clamp(16px,2.3vw,23px);display:block;overflow-wrap:anywhere}.stat em{font-style:normal;font-size:11px;color:var(--muted)}
+.card{margin-bottom:12px}.card h2{font-size:16px;margin:0 0 13px}.sub{font-size:12px;color:var(--muted);margin-top:-8px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#53635a;margin:0 0 6px}
+input,select,textarea{width:100%;border:1px solid #dce5dd;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:#6e9b7e;box-shadow:0 0 0 3px #6e9b7e20}
+.field{margin-bottom:12px}.menu-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.menu-item{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfcfa}
+.menu-item b{display:block;font-size:13px;margin-bottom:5px}.menu-item .price{font-size:12px;color:var(--muted)}
+.menu-item input{margin-top:8px}
+button.primary,button.secondary,button.danger{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:var(--lime);color:var(--green)}.danger{background:#fae8e5;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.total-preview{background:#edf4e9;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:700;background:#fafbf9}
+.pill{font-size:10px;padding:4px 7px;border-radius:20px;background:#e8f1e7;color:#285b49;font-weight:800}.pill.out{background:#fae8e5;color:#a43d31}
+.empty{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+.barline{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:12px}.barname{width:145px;flex-shrink:0}.barbg{height:10px;background:#edf1eb;border-radius:20px;flex:1;overflow:hidden}.barfill{height:100%;background:#719b69;border-radius:20px}.barqty{width:32px;text-align:right;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-list{grid-template-columns:1fr}.row{grid-template-columns:1fr}.barname{width:115px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">Catatan usaha harian</div><h1>Kedai Gania 02 Larompong</h1><p>Penjualan • Pembelian • Pengeluaran • Laporan</p><div class="today" id="headerDate"></div></div></header>
+<div class="wrap">
+<nav>
+<button class="active" data-tab="dashboard">Ringkasan</button>
+<button data-tab="jualan">Penjualan</button>
+<button data-tab="keluar">Pembelian & Pengeluaran</button>
+<button data-tab="riwayat">Riwayat</button>
+<button data-tab="pengaturan">Pengaturan</button>
+</nav>
+<main>
+<section class="panel active" id="dashboard">
+<div class="grid">
+<div class="stat"><small>Saldo saat ini</small><strong id="balance">Rp0</strong><em>Saldo awal + transaksi</em></div>
+<div class="stat"><small>Penjualan hari ini</small><strong id="todaySales">Rp0</strong><em id="todayOrders">0 porsi terjual</em></div>
+<div class="stat"><small>Pengeluaran hari ini</small><strong id="todayOut">Rp0</strong><em>Pembelian + biaya</em></div>
+<div class="stat"><small>Laba bersih hari ini*</small><strong id="todayNet">Rp0</strong><em>Penjualan - pengeluaran</em></div>
+</div>
+<div class="card"><h2>Ringkasan bulan ini</h2><div class="grid" style="margin:0">
+<div><small>Penjualan</small><strong id="monthSales">Rp0</strong></div>
+<div><small>Pengeluaran</small><strong id="monthOut">Rp0</strong></div>
+<div><small>Selisih</small><strong id="monthNet">Rp0</strong></div>
+<div><small>Jumlah porsi</small><strong id="monthQty">0</strong></div>
+</div><p class="sub" style="margin:12px 0 0">*Selisih kas sederhana, bukan laba akuntansi karena belum menghitung stok dan HPP bahan per porsi.</p></div>
+<div class="card"><h2>Menu paling banyak terjual</h2><div id="topMenu" class="empty">Belum ada transaksi penjualan.</div></div>
+<div class="card"><h2>Penjualan menu hari ini</h2><div id="todayMenu" class="empty">Belum ada penjualan hari ini.</div></div>
+</section>
+
+<section class="panel" id="jualan">
+<div class="card"><h2>Catat penjualan</h2><p class="sub">Masukkan jumlah porsi. Total akan dihitung otomatis sesuai harga menu.</p>
+<div class="field"><label>Tanggal penjualan</label><input type="date" id="saleDate"></div>
+<div class="menu-list" id="saleInputs"></div>
+<div class="field" style="margin-top:12px"><label>Catatan (opsional)</label><input id="saleNote" placeholder="Contoh: penjualan pagi / pesanan"></div>
+<div class="total-preview"><span>Total penjualan</span><b id="saleTotal">Rp0</b></div>
+<div class="actions"><button class="primary" id="saveSale">Simpan penjualan</button><button class="secondary" id="clearSale">Kosongkan jumlah</button></div>
+</div></section>
+
+<section class="panel" id="keluar">
+<div class="card"><h2>Catat pembelian atau pengeluaran</h2><p class="sub">Contoh pembelian beras, ayam, telur, bumbu, gas, transportasi, dan biaya lainnya.</p>
+<div class="row">
+<div class="field"><label>Tanggal</label><input type="date" id="outDate"></div>
+<div class="field"><label>Jenis transaksi</label><select id="outType"><option value="Pembelian">Pembelian bahan/barang</option><option value="Pengeluaran">Pengeluaran operasional</option></select></div>
+</div>
+<div class="row">
+<div class="field"><label>Nama / keterangan</label><input id="outName" placeholder="Contoh: beli beras 10 kg"></div>
+<div class="field"><label>Jumlah biaya (Rp)</label><input id="outAmount" type="number" min="0" inputmode="numeric" placeholder="Contoh: 150000"></div>
+</div>
+<div class="field"><label>Catatan (opsional)</label><input id="outNote" placeholder="Keterangan tambahan"></div>
+<button class="primary" id="saveOut">Simpan transaksi</button>
+</div>
+<div class="card"><h2>Saldo awal</h2><p class="sub">Isi uang/modal kas yang tersedia saat mulai memakai aplikasi.</p>
+<div class="field"><label>Saldo awal (Rp)</label><input id="openingBalance" type="number" min="0" inputmode="numeric" placeholder="Contoh: 500000"></div>
+<button class="secondary" id="saveOpening">Simpan saldo awal</button>
+</div>
+</section>
+
+<section class="panel" id="riwayat">
+<div class="card"><h2>Riwayat transaksi</h2><div class="row">
+<div class="field"><label>Dari tanggal</label><input type="date" id="filterFrom"></div>
+<div class="field"><label>Sampai tanggal</label><input type="date" id="filterTo"></div>
+</div><div class="actions" style="margin-bottom:12px"><button class="secondary" id="filterBtn">Terapkan filter</button><button class="secondary" id="resetFilter">Semua riwayat</button><button class="secondary" id="exportCsv">Unduh CSV</button></div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Rincian</th><th>Jumlah</th><th>Total</th><th>Aksi</th></tr></thead><tbody id="historyRows"></tbody></table></div><div id="historyEmpty" class="empty" style="display:none">Belum ada riwayat transaksi.</div>
+</div>
+<div class="card"><h2>Cadangan data</h2><p class="sub">Unduh file backup secara berkala. Impor kembali jika pindah perangkat atau browser.</p><div class="actions"><button class="secondary" id="backupBtn">Unduh backup JSON</button><label class="secondary" style="display:inline-flex;align-items:center;padding:12px 16px;border-radius:11px;cursor:pointer">Pulihkan backup<input type="file" id="restoreFile" accept=".json,application/json" style="display:none"></label></div></div>
+</section>
+
+<section class="panel" id="pengaturan">
+<div class="card"><h2>Atur harga menu</h2><p class="sub">Harga awal setiap menu Rp15.000. Ubah kapan saja; transaksi lama tetap memakai harga saat transaksi disimpan.</p><div id="priceSettings"></div><button class="primary" id="savePrices">Simpan harga menu</button></div>
+<div class="card"><h2>Informasi aplikasi</h2><p style="font-size:13px;line-height:1.7;color:var(--muted)">Kedai Gania 02 Larompong<br>Versi awal • Penyimpanan lokal di browser perangkat ini.<br>Gunakan menu Cadangan Data untuk menjaga data penjualan dan pengeluaran.</p></div>
+</section>
+</main><footer>Kedai Gania 02 Larompong • Catat rapi, usaha terpantau.</footer>
+</div>
+<script>
+const KEY='gania02_v1';
+const defaults={opening:0,prices:{dangkot:15000,rendang:15000,telur:15000},tx:[]};
+let db=load();
+function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){return structuredClone(defaults)}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const names={dangkot:'Nasi kuning ayam dangkot',rendang:'Nasi kuning rendang',telur:'Nasi kuning telur'};
+const rupiah=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const month=()=>today().slice(0,7);
+document.getElementById('headerDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+['saleDate','outDate'].forEach(id=>document.getElementById(id).value=today());
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));if(b.dataset.tab==='riwayat')renderHistory()}));
+function saleCard(){document.getElementById('saleInputs').innerHTML=Object.keys(names).map(k=>`<div class="menu-item"><b>${names[k]}</b><div class="price" id="sale-price-${k}">${rupiah(db.prices[k])} / porsi</div><input type="number" min="0" step="1" inputmode="numeric" placeholder="Jumlah porsi" id="qty-${k}" value="0"></div>`).join('');Object.keys(names).forEach(k=>document.getElementById('qty-'+k).addEventListener('input',calcSale))}
+function calcSale(){let t=0;Object.keys(names).forEach(k=>t+=(Number(document.getElementById('qty-'+k).value)||0)*db.prices[k]);document.getElementById('saleTotal').textContent=rupiah(t);return t}
+document.getElementById('clearSale').onclick=()=>{Object.keys(names).forEach(k=>document.getElementById('qty-'+k).value=0);calcSale()};
+document.getElementById('saveSale').onclick=()=>{const items={};let total=0,qty=0;Object.keys(names).forEach(k=>{let q=Math.max(0,Math.floor(Number(document.getElementById('qty-'+k).value)||0));if(q){items[k]={name:names[k],qty:q,price:db.prices[k]};total+=q*db.prices[k];qty+=q}});if(!qty)return alert('Masukkan jumlah porsi terlebih dahulu.');db.tx.push({id:crypto.randomUUID(),date:document.getElementById('saleDate').value||today(),type:'Penjualan',items,qty,total,note:document.getElementById('saleNote').value.trim(),created:new Date().toISOString()});document.getElementById('saleNote').value='';document.getElementById('clearSale').click();persist();alert('Penjualan berhasil disimpan.')};
+document.getElementById('saveOut').onclick=()=>{let amount=Number(document.getElementById('outAmount').value),name=document.getElementById('outName').value.trim();if(!name||!amount||amount<0)return alert('Isi nama transaksi dan jumlah biaya dengan benar.');db.tx.push({id:crypto.randomUUID(),date:document.getElementById('outDate').value||today(),type:document.getElementById('outType').value,name,amount,total:amount,note:document.getElementById('outNote').value.trim(),created:new Date().toISOString()});['outName','outAmount','outNote'].forEach(x=>document.getElementById(x).value='');persist();alert('Transaksi berhasil disimpan.')};
+document.getElementById('saveOpening').onclick=()=>{db.opening=Math.max(0,Number(document.getElementById('openingBalance').value)||0);persist();alert('Saldo awal disimpan.')};
+document.getElementById('savePrices').onclick=()=>{Object.keys(names).forEach(k=>{let v=Number(document.getElementById('setting-price-'+k).value);if(v>0)db.prices[k]=v});persist();alert('Harga menu berhasil diperbarui.')};
+function sum(list,types){return list.filter(t=>types.includes(t.type)).reduce((a,t)=>a+t.total,0)}
+function render(){document.getElementById('openingBalance').value=db.opening;document.getElementById('priceSettings').innerHTML=Object.keys(names).map(k=>`<div class="field"><label>${names[k]} (Rp)</label><input id="setting-price-${k}" type="number" min="1" inputmode="numeric" value="${db.prices[k]}"></div>`).join('');saleCard();
+const tx=db.tx,ts=tx.filter(t=>t.date===today()),ms=tx.filter(t=>t.date.startsWith(month()));const sales=sum(ts,['Penjualan']),out=sum(ts,['Pembelian','Pengeluaran']),mSales=sum(ms,['Penjualan']),mOut=sum(ms,['Pembelian','Pengeluaran']);
+document.getElementById('balance').textContent=rupiah(db.opening+sum(tx,['Penjualan'])-sum(tx,['Pembelian','Pengeluaran']));
+document.getElementById('todaySales').textContent=rupiah(sales);document.getElementById('todayOrders').textContent=ts.filter(t=>t.type==='Penjualan').reduce((a,t)=>a+t.qty,0)+' porsi terjual';
+document.getElementById('todayOut').textContent=rupiah(out);document.getElementById('todayNet').textContent=rupiah(sales-out);
+document.getElementById('monthSales').textContent=rupiah(mSales);document.getElementById('monthOut').textContent=rupiah(mOut);document.getElementById('monthNet').textContent=rupiah(mSales-mOut);document.getElementById('monthQty').textContent=ms.filter(t=>t.type==='Penjualan').reduce((a,t)=>a+t.qty,0);
+let totals={dangkot:0,rendang:0,telur:0};tx.filter(t=>t.type==='Penjualan').forEach(t=>Object.keys(t.items).forEach(k=>totals[k]+=t.items[k].qty));let max=Math.max(...Object.values(totals));document.getElementById('topMenu').innerHTML=max?Object.keys(totals).sort((a,b)=>totals[b]-totals[a]).map(k=>`<div class="barline"><span class="barname">${names[k].replace('Nasi kuning ','')}</span><span class="barbg"><span class="barfill" style="display:block;width:${max?totals[k]/max*100:0}%"></span></span><span class="barqty">${totals[k]}</span></div>`).join(''):'Belum ada transaksi penjualan.';
+let td=ts.filter(t=>t.type==='Penjualan'),by={dangkot:0,rendang:0,telur:0};td.forEach(t=>Object.keys(t.items).forEach(k=>by[k]+=t.items[k].qty));document.getElementById('todayMenu').innerHTML=td.length?Object.keys(by).map(k=>`<div class="barline"><span class="barname">${names[k].replace('Nasi kuning ','')}</span><span class="barbg"><span class="barfill" style="display:block;width:${Math.max(0,by[k]/Math.max(1,...Object.values(by))*100)}%"></span></span><span class="barqty">${by[k]}</span></div>`).join(''):'Belum ada penjualan hari ini.';
+renderHistory()}
+function renderHistory(){let from=document.getElementById('filterFrom').value,to=document.getElementById('filterTo').value;let arr=[...db.tx].filter(t=>(!from||t.date>=from)&&(!to||t.date<=to)).sort((a,b)=>(b.date+a.created).localeCompare(a.date+b.created));let body=document.getElementById('historyRows');body.innerHTML=arr.map(t=>{let detail=t.type==='Penjualan'?Object.values(t.items).map(i=>`${i.name} x${i.qty}`).join(', '):t.name;let qty=t.type==='Penjualan'?t.qty+' porsi':'—';return `<tr><td>${t.date}</td><td><span class="pill ${t.type==='Penjualan'?'':'out'}">${t.type}</span></td><td>${detail}${t.note?' · '+t.note:''}</td><td>${qty}</td><td>${rupiah(t.total)}</td><td><button class="danger" style="padding:6px 8px" onclick="removeTx('${t.id}')">Hapus</button></td></tr>`}).join('');document.getElementById('historyEmpty').style.display=arr.length?'none':'block'}
+window.removeTx=id=>{if(confirm('Hapus transaksi ini? Saldo dan laporan akan dihitung ulang.')){db.tx=db.tx.filter(t=>t.id!==id);persist()}};
+document.getElementById('filterBtn').onclick=renderHistory;document.getElementById('resetFilter').onclick=()=>{document.getElementById('filterFrom').value='';document.getElementById('filterTo').value='';renderHistory()};
+function download(name,content,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+document.getElementById('backupBtn').onclick=()=>download('backup-kedai-gania-'+today()+'.json',JSON.stringify(db,null,2),'application/json');
+document.getElementById('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.prices||!Array.isArray(x.tx))throw Error();if(confirm('Pulihkan backup? Data saat ini akan diganti.')){db={...defaults,...x};persist();alert('Backup berhasil dipulihkan.')}}catch(err){alert('File backup tidak valid.')}e.target.value=''};
+document.getElementById('exportCsv').onclick=()=>{let rows=[['Tanggal','Jenis','Rincian','Jumlah porsi','Total','Catatan']];db.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push([t.date,t.type,t.type==='Penjualan'?Object.values(t.items).map(i=>`${i.name} x${i.qty} @${i.price}`).join('; '):t.name,t.qty||'',t.total,t.note||'']));let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('riwayat-kedai-gania-'+today()+'.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
+render();
+</script>
+</body></html>
